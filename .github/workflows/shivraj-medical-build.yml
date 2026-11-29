@@ -1,18 +1,40 @@
-name: Build Windows installer
+name: Build Windows installers
 on:
   push:
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - run: npm install
-      - run: npm run build -- --publish never
-      - uses: actions/upload-artifact@v4
+
+      - name: Build 32-bit installer
+        run: npx electron-builder --win nsis --ia32 --publish never
+
+      - name: Upload 32-bit installer
+        uses: actions/upload-artifact@v4
         with:
-          name: Shivraj-Medical-Installer
+          name: Shivraj-Medical-Installer-32bit
           path: dist/*.exe
+          if-no-files-found: error
+
+      - name: Clear build output
+        run: Remove-Item dist -Recurse -Force
+        shell: pwsh
+
+      - name: Build 64-bit installer
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Upload 64-bit installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Shivraj-Medical-Installer-64bit
+          path: dist/*.exe
+          if-no-files-found: error
