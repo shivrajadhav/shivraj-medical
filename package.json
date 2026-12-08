@@ -17,6 +17,7 @@
     "appId": "com.shivraj.medical",
     "productName": "Shivraj Medical",
     "files": ["main.js", "app/**/*", "package.json"],
+    "asarUnpack": ["app/tesseract/**/*"],
     "win": { "target": "nsis" },
     "nsis": {
       "oneClick": false,
